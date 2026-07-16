@@ -2,23 +2,16 @@
 
 import { useState } from "react";
 import { useAuth } from "@/providers/AuthProvider";
-import { logout, testAiConnection } from "@/services/auth";
+import { testAiConnection } from "@/services/auth";
 import { useRouter } from "next/navigation";
+import Card from "@/components/ui/Card";
+import Button from "@/components/ui/Button";
 
 export default function DashboardPage() {
-  const { state, logout: clearAuth } = useAuth();
+  const { state } = useAuth();
   const router = useRouter();
   const [connectionMessage, setConnectionMessage] = useState("");
   const [isCheckingConnection, setIsCheckingConnection] = useState(false);
-
-  const handleLogout = async () => {
-    try {
-      await logout();
-    } finally {
-      clearAuth();
-      router.push("/login");
-    }
-  };
 
   const handleConnectionTest = async () => {
     try {
@@ -34,44 +27,59 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <nav className="bg-white shadow p-4 flex justify-between items-center">
-        <h1 className="text-xl font-bold">PathWise</h1>
-        <div className="flex items-center gap-4">
-          <span className="text-gray-700">
-            Hello, {state.user?.firstName} {state.user?.lastName}!
-          </span>
-          <button
-            onClick={handleLogout}
-            className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors"
-          >
-            Logout
-          </button>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-neutral-900">
+          Welcome back, {state.user?.firstName}!
+        </h1>
+        <p className="text-neutral-500 mt-1">
+          Let's continue your career journey today.
+        </p>
+      </div>
+
+      <Card className="p-6">
+        <h2 className="text-lg font-semibold text-neutral-900 mb-4">Your Profile</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="text-sm text-neutral-500">Current Stage</label>
+            <p className="text-base font-medium text-neutral-900">
+              {state.profile?.currentStage}
+            </p>
+          </div>
+          <div>
+            <label className="text-sm text-neutral-500">Assessment Status</label>
+            <p className="text-base font-medium text-neutral-900">
+              {state.profile?.assessmentStatus}
+            </p>
+          </div>
         </div>
-      </nav>
-      <div className="container mx-auto p-6">
-        <div className="bg-white rounded-lg shadow p-6">
-          <h2 className="text-2xl font-bold mb-4">Welcome to PathWise!</h2>
-          <p className="text-gray-600 mb-2">
-            Your current stage: <span className="font-medium">{state.profile?.currentStage}</span>
-          </p>
-          <p className="text-gray-600 mb-6">
-            Assessment status: <span className="font-medium">{state.profile?.assessmentStatus}</span>
-          </p>
-          <button
+
+        <div className="mt-6 flex flex-wrap gap-4">
+          {state.profile?.assessmentStatus !== "completed" ? (
+            <Button onClick={() => router.push("/dashboard/assessment")}>
+              Start Assessment
+            </Button>
+          ) : (
+            <Button onClick={() => router.push("/dashboard/results")}>
+              View Results
+            </Button>
+          )}
+
+          <Button
+            variant="outline"
             onClick={handleConnectionTest}
             disabled={isCheckingConnection}
-            className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors disabled:opacity-60"
           >
-            {isCheckingConnection ? "Checking..." : "Test MS1 -> MS2 Connection"}
-          </button>
+            {isCheckingConnection ? "Checking..." : "Test MS1 → MS2 Connection"}
+          </Button>
+
           {connectionMessage ? (
-            <div className="mt-4 rounded-md border border-green-200 bg-green-50 p-4 text-green-800 font-medium">
+            <div className="mt-4 w-full rounded-xl border border-green-200 bg-green-50 p-4 text-green-800 font-medium">
               {connectionMessage}
             </div>
           ) : null}
         </div>
-      </div>
+      </Card>
     </div>
   );
 }
